@@ -1,0 +1,57 @@
+# LinkedIn Cover Design Specification
+
+Cover image for a LinkedIn article. The image contains no title and no text of any kind.
+
+A clean editorial illustration of an airport service counter divided into three windows side by side. At each window stands the same customer robot, a traveller whose flight was disrupted, presenting the same small card: the law it says entitles it to money. Behind the counter, the airline's robot answers it three different ways. At the left window, it pushes a thick stack of cash across the counter without looking at the card. At the middle window, the shutter is pulled down and nobody answers. At the right window, it holds the card beside a large open official volume and compares the two, and the volume's pages glow a soft violet. That glowing volume is the one lit element in the scene. The story is the article's: when a customer's AI cites a law, an airline's AI can trust the claim and pay, ignore it, or check it against the official source, and checking the source is the answer. It must read in two seconds, left to right: pay without looking, refuse without looking, and look it up.
+
+**Canvas:** 16:9, landscape. LinkedIn crops article cover images to 16:9, so matching the ratio means nothing is lost; the exact pixel size does not matter. Deliver the image as a PNG file, not JPEG, WEBP or GIF.
+
+**Framing:** A straight-on view from the concourse, at about the customers' shoulder height, looking at the counter face on. The counter runs across the whole width of the frame and is divided into three equal windows by two slim partitions. The customer robots stand on the near side of the counter, seen in three-quarter view from behind, so their faces are partly visible and the airline robots behind the counter face the viewer. All three windows, every robot, the cards, the cash and the volume sit fully inside the frame, with at least 6% clear margin on the left and right edges and 12% on the top and bottom. LinkedIn shows the cover at 16:9 on the article page but at a shorter 1.91:1 ratio in feed previews, so the robots, the cards, the cash and the volume must sit in the central band, The upper 12% of the frame is plain empty wall with nothing in it: the high window, the plane and the departure board all sit below it, and nothing touches or crosses the top edge.
+
+**Style and Render:**
+- Modern editorial illustration: flat, simple shapes with soft gradients and a fine, even grain, like a magazine feature illustration. Clean silhouettes, no outlines, a limited palette. Not photoreal, not 3D, not a cartoon with exaggerated faces, not a diorama
+- Soft, even, cool airport light from above, with gentle shadows under the robots and the objects on the counter. No spotlight. The only warm light is the violet glow of the volume at the right window
+- Faces are simple: small dot eyes and a short line for a mouth, so every robot reads at a glance
+
+**The Setting:**
+A calm, modern airport hall. A pale cool-grey wall rises behind the counter. Above the three windows hangs a shallow departure board: a slim dark strip with four thin rows, each row a plain blank bar with no characters on it. The board is no taller than about 12% of the frame's height and no wider than the three windows, so it never competes with them. One row is a muted brick-red bar, the disrupted flight, exactly the same thickness as the other three rows, which are pale grey. Above the board, a long, low horizontal window shows a small parked airliner against a pale sky, the whole plane, tail fin included, inside the window and well below the top edge of the frame, with no livery, stripes, logo or markings. The floor of the concourse is pale terrazzo.
+
+**The Counter:** a long, low, plain counter in muted navy with a pale top, divided into three equal windows by two slim partitions of frosted glass. Each window has a pass-through gap at counter height. Behind the counter is a shallow back wall in pale grey.
+
+**The Robots:**
+- **The customer robot (in front of every window):** the same model, drawn identically three times: a compact, rounded robot in muted teal with cream panels and a small rounded-square head. Beside each one stands an identical small carry-on suitcase in pale grey with a short handle, so they read as travellers. Each customer robot leans slightly toward the window, keen and hopeful, never angry or menacing.
+- **The airline robot (behind the left and right windows):** the same model, drawn identically twice: a taller, upright robot in matte light grey with a squarish head with softly rounded corners and a horizontal visor band across its face made of pale, translucent blue-grey glass, lighter than the head, never black or dark. Its two eyes show through the glass as round, open, friendly light dots. The visor must never look like a mask: the robot is never sly, shifty, sneaky or villainous, and nothing about it suggests a thief. It has no ear discs, no headphones and no round or oval head. It wears a plain muted navy uniform jacket with no badge, pin, wings or insignia.
+
+**The Three Windows (left to right):**
+1. **Left window: trust.** The customer robot holds its small card up toward the window. The airline robot, with a contented smile and its eyes closed as gentle curved lines behind its pale visor, friendly and carefree rather than sly, slides a thick stack of plain banded cash across the counter through the pass-through toward it with both hands. It is not looking at the card. The cash is a neat, tall, rectangular stack of plain sage-and-cream notes with a single plain paper band, with no symbols, numbers, faces or patterns.
+2. **Middle window: ignore.** A plain pale-grey roll-down shutter is pulled all the way down, closing the window completely. No airline robot is visible. The customer robot stands holding its card up toward the closed shutter, its head tilted slightly, waiting. Nothing is on the counter.
+3. **Right window: check the source.** The customer robot's hands are empty and resting on the counter edge: it has handed its card over. A large, heavy, cloth-bound official volume lies open on the counter in front of the airline robot. The airline robot leans over it with its head clearly bowed and tilted down toward the open pages, its visor and eyes pointing straight at the page, reading. Its two eye dots sit at the bottom edge of the visor, clearly looking down at the page, never out at the viewer or the customer. It holds the card low, just above the counter at the edge of the open volume, beside the page it is reading, never raised up near its head. One fingertip of its other hand rests on a line on the page, comparing the card with the source. It does not look at the customer or at the viewer. The volume's cover is plain muted slate with no title, emblem or decoration; its pages are pale cream filled with thin blank grey lines that stand in for text. The pages give off a soft, even violet (#9B7BFF) glow that lights the airline robot's face and the card from below. It is the visual centre of the image.
+
+The contrast must be obvious at a glance: money going out unread on the left, a closed shutter in the middle, and on the right the one lit place, where the airline robot's bowed head, the card and its fingertip on the page all point at the source.
+
+**Text:**
+None. **No title, no headline, no labels, no letters, numbers or glyphs of any kind anywhere in the frame.** Every card is a plain cream rectangle with no writing, stripe, band, chip, edge colour or marking of any kind, so it never looks like a credit card, payment card, ticket or boarding pass. The departure board's rows are blank bars with no characters, times or flight numbers. The volume's pages carry only plain grey lines, never readable or pseudo-readable text: no letter shapes, squiggles or section signs (§). No signs over the windows, no window numbers, no words on the shutter, the counter, the uniforms, the suitcases or the plane.
+
+**Exclusions:**
+- Exactly five robots: three identical customer robots and two identical airline robots; no humans, no queue, no other travellers, no staff in the background
+- No money but the one stack of cash at the left window: no coins, no dollar, euro or percent signs, no money bags, no cash register, no notes in the air
+- Nothing letter-like: no envelopes, wax seals, letterheads, signatures, postage stamps, rubber stamps, or folded or creased paper; each card is a small flat plain rectangle
+- No legal clichés: no gavel, scales of justice, columns, courthouse, robes, wig, flag or seal
+- No verdict symbols: no checkmarks, crosses, question marks, warning signs, arrows, icons, stars or emoji; no thought bubbles or speech bubbles
+- No tools: no magnifying glass, pen, highlighter or glasses
+- No screens, laptops, tablets or phones; the departure board is a board of plain tiles, not a screen with content
+- No glow anywhere but the volume's pages: no glow around the robots, halos, sparks, lens flare, bloom or light rays
+- No logo anywhere in the frame: no airline livery or logo on the plane, the counter or the uniforms, no Netomi or Exa brandmark or wordmark, and no other company mark, badge or watermark
+
+**Palette:**
+- Wall: pale cool grey (#D7DBDF); floor: pale terrazzo (#CFCBC4) with faint speckle; sky in the high window: pale blue-grey (#C9D3DC)
+- Departure board: a slim dark graphite strip (#2B2F36) with pale grey bars (#9AA1AA); one bar muted brick red (#A5524A), the same thickness as the others
+- Counter: muted navy front (#2F3A4F) with a pale top (#E4E1DA); partitions: frosted pale glass; shutter: pale grey (#BFC4C9)
+- Customer robots: muted teal (#4E8A8A) with cream panels; suitcases: pale grey
+- Airline robots: matte light grey with pale translucent blue-grey visors and muted navy jackets
+- Cash: sage and cream, unmarked
+- The volume: slate cover, cream pages, violet #9B7BFF glow, the only accent colour in the image. The one brick-red bar on the board is the only other warm colour, and it stays small and muted
+- No bright red, no pink, no saturated blue, no bright green, no gold
+
+**Mood:**
+Calm, clever and instantly readable: an image someone would stop scrolling for and get in one look. It should feel like a smart magazine illustration, not tech marketing and not a law-firm advertisement. The read is *trust it, ignore it, or check it*: the same claim at three windows, and only the window that opens the official source is lit.

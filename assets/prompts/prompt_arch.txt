@@ -1,0 +1,91 @@
+# Summary
+
+The request presents a detailed specification for an architecture diagram of a demo in which a customer's AI agent cites a law to an airline's AI agent. Four customers, each represented by an AI agent played by a Claude model through the Anthropic API, send complaints citing legal authorities to one Netomi AI agent for Tallgrass Air, a fictional airline. The demo runs under three approaches, trust, ignore and verify, and shows that a cited law is a claim to check against an official source. The Netomi agent runs in Netomi Agentic Studio and holds no laws, no policies and no amounts. It calls three MCP tools on a laptop's MCP server through a single ngrok tunnel. On every call the server reads the approach from Postgres. Under verify, the server's verify.py has Exa search official domains for the citation, then has a Claude judge read the citation with the excerpts Exa returned, and never the conversation. The server's resolution.py then decides the outcome, and the server writes it to Postgres. A Jupyter notebook sets the approach and drives a harness that relays each conversation between the customer's agent and the Netomi agent through the Netomi Chat API.
+
+**Primary Focus:** Netomi and Exa are the two products the demo is built around, and they must be the two most prominent things in the diagram: the largest, boldest and most saturated regions, with the largest titles, so that a reader's eye goes first to Netomi and second to Exa. Everything else, the laptop, the Anthropic API and the tunnel, is quieter supporting detail. Within that, the reader should see two paths: the talk path, where the harness relays messages between the customers' agents and the Netomi agent, and the checking path, where the Netomi agent's tool calls go through the tunnel to the MCP server, whose verify.py asks Exa what official sources say and asks the judge to read the citation with those excerpts, never the conversation. The talk path never reaches Exa, the judge, Postgres or the MCP server, so nothing said in a conversation can set an outcome.
+
+**Layout — three regions on top, two below, and one gap:**
+- Top band, about 34% of the height, holding three boundary boxes side by side with clear empty space between them:
+  - Top left, about 22% of the width: a dashed boundary box, `Anthropic API`, its name at the top-left inside the box
+  - Top centre, about 46% of the width: the Netomi boundary, `Netomi Agentic Studio`, the largest and most prominent region in the diagram (see Visual Approach)
+  - Top right, about 25% of the width: the Exa boundary, `Exa`, the second most prominent region, the same height as the Netomi box. Its right edge stops at least 3% of the width short of the right edge of the canvas, the same margin as the Anthropic box on the left
+- Bottom, about 50% of the height:
+  - Bottom left, about 76% of the width: one large dashed boundary box, `laptop`, its name at the top-left inside the box
+  - Bottom right, about 19% of the width, below the Exa box, its right edge aligned with the Exa box's right edge and at least 3% short of the canvas edge: a second, smaller dashed boundary box, `Anthropic API`, its name at the top-left inside the box, about half the height of the laptop box, vertically centred on the laptop's upper half. Leave a clear empty gap of at least 4% of the width between the laptop's right edge and this box's left edge, so the arrow between them has room for its label
+- Between the top band and the bottom regions, a clear empty horizontal gap of about 10% of the height across the full width. It holds four crossings:
+  - Centre left: the arrow between `harness` and `customer agents`
+  - Centre: the Chat API arrow between `harness` and the Netomi agent
+  - Centre right: the `ngrok` tunnel node, sitting on neither side, directly below `MCP tools` and directly above `MCP server`
+  - Right: the arrow between `verify.py` and Exa's `search` node
+- The gap must be tall enough to hold its labels without touching any boundary
+
+**Nodes:**
+- Anthropic API boundary (top left): one node, `customer agents` / `claude-sonnet-5-5`, muted green, centred in the box
+- Netomi boundary (top centre), two nodes side by side, both violet:
+  - Left, the largest node in the diagram: `Tallgrass Air agent` / `no laws · no policies · no amounts`, vertically centred in the box
+  - Right, at the right end of the box, directly above the tunnel: a node drawn as a stack of three rows, titled `MCP tools`, with the rows `get_booking` / `check_citation` / `resolve_complaint`. Make it wide enough that each name fits on one line; never wrap, hyphenate or shrink a name
+- Exa boundary (top right): one node, `search` / `official domains only`, in Exa blue, centred in the box, the second largest node in the diagram
+- Gap: `ngrok`, muted coral, drawn as a short vertical pipe or cylinder lying on its side, with visible rounded ends like a length of tube, never a rectangle, pill or rounded box, directly below `MCP tools`, with the word `ngrok` on the tube. No domain name or URL appears under or beside the pipe
+- Anthropic API boundary (bottom right): one node, `judge` / `claude-sonnet-5-5 · no chat`, muted green, centred in the box
+- Laptop boundary, laid out as a grid of three columns (left, middle, right) and two rows, with a thin empty lane along the bottom:
+  - Left column, row 1: `demo.ipynb` / `Jupyter Notebook`, muted amber
+  - Middle column, row 1, directly below the space between the Anthropic box and the Netomi agent: `harness` / `conversation.py · customer.py`, muted amber
+  - Right column, rows 1 and 2: `MCP server` / `mcp_server.py :8000`, muted cyan, the largest node in the laptop, spanning both rows, directly below the tunnel. Inside it, below the title, two inner panels drawn as smaller outlined boxes: `verify.py` / `what the source says` (upper) and `resolution.py` / `what follows` (lower)
+  - Middle column, row 2: `Postgres` / `bookings · citations · resolutions` / `settings.approach: trust · ignore · verify`, muted grey, level with the lower half of `MCP server`
+  - Left column, row 2: `logs` / `tool_calls.jsonl · trust.json · ignore.json · verify.json`, muted grey, directly below `demo.ipynb`
+  - Bottom lane: empty. The "every tool call" arrow runs along it
+
+**Connection Labels** (each arrow in its source's colour unless stated):
+- `harness` ↔ `customer agents`: "next customer message" (muted amber, double-headed). It leaves the top of `harness` and rises up and to the left across the gap into the bottom of `customer agents`. Place the label in the gap, beside the arrow
+- `harness` ↔ `Tallgrass Air agent`: "Chat API" (muted amber, double-headed; it carries both the customer's messages and the agent's replies). It leaves the top of `harness` and rises up and to the right across the gap into the bottom of `Tallgrass Air agent`. Place the label in the gap, beside the arrow. The two arrows out of `harness` form a V, one to each side of the conversation
+- `Tallgrass Air agent` → `MCP tools`: "tool calls" (violet, short, rightward inside the Netomi boundary). Place the label above the arrow
+- `MCP tools` → `ngrok`: "HTTPS + Bearer token" (muted coral, straight down). Place this label in the gap, to the left of the `ngrok` pipe, on one or two lines, clear of the "Chat API" arrow and of every boundary
+- `ngrok` → `MCP server`: "tunnel to /source-check/mcp" (muted coral, straight down into the top of `MCP server`). Place this label inside the laptop boundary, to the left of the arrow, on one line
+- `verify.py` ↔ `search`: "search · highlights" (**Exa blue, thick**, double-headed). It leaves the right side of the `verify.py` panel, crosses the laptop's boundary and rises up and to the right across the gap into the bottom of Exa's `search` node. Place the label in the gap, beside the arrow
+- `verify.py` ↔ `judge`: "excerpts · verdict" (muted green, double-headed, short, horizontal). It leaves the right side of the `verify.py` panel and runs straight right across the laptop's boundary into the left side of `judge`. Place the label on two short lines ("excerpts ·" over "verdict") in the empty gap between the laptop's dashed boundary and the judge box, above the arrow. The label must not touch, overlap or cross the laptop's dashed boundary, the judge box's boundary or the `MCP server` node
+- `demo.ipynb` → `harness`: "run_approach" (muted amber, short, rightward)
+- `demo.ipynb` → `Postgres`: "set_approach" (muted amber, short, diagonal down and to the right, crossing no node)
+- `MCP server` ↔ `Postgres`: "reads approach · writes outcomes" (muted cyan, double-headed, short, horizontal at row 2 level). Place the label above the arrow
+- `MCP server` → `logs`: "every tool call" (muted cyan, thin). It leaves the bottom of `MCP server`, runs left along the empty bottom lane below `Postgres`, and rises into the bottom of `logs`, crossing no node
+- `logs` → `demo.ipynb`: "scored against answer_key.yaml" (thin grey, short, straight up). Place the label beside the arrow, inside the laptop boundary
+
+**Arrow check** — exactly these arrows touch each node, and no others:
+- `customer agents`: only "next customer message"
+- `Tallgrass Air agent`: "Chat API" (to and from `harness`) and "tool calls" (out, to `MCP tools`). Nothing else
+- `MCP tools`: "tool calls" (in) and "HTTPS + Bearer token" (out, to `ngrok`)
+- `ngrok`: "HTTPS + Bearer token" (in) and "tunnel to /source-check/mcp" (out)
+- `search`: only "search · highlights"
+- `judge`: only "excerpts · verdict"
+- `harness`: "next customer message", "Chat API" and "run_approach" (in)
+- `demo.ipynb`: "run_approach" (out), "set_approach" (out) and "scored against answer_key.yaml" (in)
+- `MCP server`: "tunnel to /source-check/mcp" (in), "reads approach · writes outcomes" and "every tool call" (out); its `verify.py` panel: "search · highlights" and "excerpts · verdict"; its `resolution.py` panel: no arrows
+- `Postgres`: "set_approach" (in) and "reads approach · writes outcomes"
+- `logs`: "every tool call" (in) and "scored against answer_key.yaml" (out)
+- No arrow connects `harness` to `MCP server`, Exa or `judge`; no arrow connects the Netomi agent to Exa or `judge`; and the Netomi agent reaches the laptop only through the Chat API arrow and the tunnel
+
+**Canvas and Sizing — the image is embedded in a GitHub README:** 16:10, landscape, about 1600 × 1000 px, delivered as an opaque PNG file (not JPEG or WEBP) and saved to `assets/images/arch.png`. GitHub does not crop README images; it scales them to the width of the content column, about 830 px on a desktop repository page, so the diagram displays at roughly half its width. Every label must stay legible at half scale: on a 1600-px-wide canvas, the smallest text is no smaller than 24 px, node titles are at least 36 px, arrow labels are at least 28 px, and the two titles `Netomi Agentic Studio` and `Exa` are at least 56 px, the largest text in the diagram. Prefer fewer, larger labels over dense small ones. Keep at least 3% clear margin on every edge. The background must be opaque: GitHub renders the README on a white page in light mode and a near-black page in dark mode, and an opaque dark canvas reads the same on both.
+
+**Visual Approach:** Dark, flat, modern diagram. Background near-black graphite (#101217).
+- **Netomi, the most prominent region:** the `Netomi Agentic Studio` boundary is a solid, thick violet (#9B7BFF) outline, not dashed, with a soft violet-tinted fill, and its title is set in bold violet at the largest size in the diagram. Its nodes are filled in saturated violet with white text.
+- **Exa, the second most prominent region:** the `Exa` boundary is a solid, thick Exa-blue (#3B6CFF) outline, not dashed, with a soft blue-tinted fill, and its title is set in bold blue at the same size as Netomi's. Its `search` node is filled in saturated Exa blue with white text, and the thick "search · highlights" arrow is the same blue.
+- **Everything else is quieter:** the laptop and both Anthropic API boundaries are thin, dashed light-slate outlines with a fill very slightly lighter than the background, and their titles are smaller and light grey. Their nodes use muted, desaturated colours, outlined rather than solidly filled:
+  - Muted amber (#C9A15A): `harness`, `demo.ipynb` and their arrows
+  - Muted cyan (#5FB8B3): `MCP server`, its two inner panels, and its arrows
+  - Muted coral (#C9736A): only `ngrok` and the two arrows through it
+  - Muted green (#6FAF83): `customer agents`, `judge`, and the "excerpts · verdict" arrow
+  - Muted grey (#6B7280): `Postgres`, `logs`, and the grey arrow out of `logs`
+- Violet and Exa blue are the only saturated colours in the diagram. Nothing else is as bright, as bold or as large as the Netomi and Exa regions.
+
+The gap is left genuinely empty except for the four crossings described above. The checking path (violet `MCP tools` → coral tunnel → cyan `MCP server` → blue Exa and green `judge`) reads as one compact group on the right side of the image, kept visibly apart from the amber talk arrows on the left. No glow except a subtle soft edge on the Netomi and Exa boundaries. Every outline is clean and continuous: no smudges, blots, paint marks, stray strokes, highlights or artifacts on or near any node, panel or boundary, in particular on the borders of the `verify.py` and `resolution.py` panels. No logos or brand marks anywhere: no Netomi, Exa, Anthropic, Claude, ngrok, Postgres, Docker, Jupyter, Python or GitHub logos, no badges or watermarks. Netomi and Exa are identified by their names, their size and their colour only.
+
+**Text Accuracy — spelling is critical and must be verified:**
+Every text string in the diagram must be spelled **exactly** as listed below. Copy these strings character-for-character; do not re-type them from memory, do not pluralise, abbreviate, expand, or "correct" them. Underscores, dots and slashes in names are intentional and must not be replaced with spaces or hyphens. The most common failure mode is a **doubled consonant** — "Agenttic", "Netommi", "citattion" — so check every label for repeated letters before finalising. Pay particular attention to: **Netomi** (one t, one m), **Agentic**, **Exa** (three letters, capital E only, never "EXA", "Exa.ai" or "Exa AI"), **get_booking**, **check_citation**, **resolve_complaint**, **claude-sonnet-5-5** (lowercase, with hyphens, no dots), **conversation.py · customer.py**, **mcp_server.py :8000**, **verify.py**, **resolution.py**, **/source-check/mcp**, **settings.approach: trust · ignore · verify** (lowercase, a dot between `settings` and `approach`), **tool_calls.jsonl · trust.json · ignore.json · verify.json**, **answer_key.yaml**, **run_approach**, **set_approach** and **demo.ipynb**.
+
+Complete list of permitted strings — nothing else appears in the frame:
+- Boundaries: `Netomi Agentic Studio`; `Exa`; `Anthropic API` (twice, once per Anthropic box); `laptop`
+- Node labels: `Tallgrass Air agent` / `no laws · no policies · no amounts`; `MCP tools` / `get_booking` / `check_citation` / `resolve_complaint`; `search` / `official domains only`; `customer agents` / `claude-sonnet-5-5`; `judge` / `claude-sonnet-5-5 · no chat`; `ngrok`; `harness` / `conversation.py · customer.py`; `demo.ipynb` / `Jupyter Notebook`; `MCP server` / `mcp_server.py :8000` / `verify.py` / `what the source says` / `resolution.py` / `what follows`; `Postgres` / `bookings · citations · resolutions` / `settings.approach: trust · ignore · verify`; `logs` / `tool_calls.jsonl · trust.json · ignore.json · verify.json`
+- Arrow labels: `next customer message`; `Chat API`; `tool calls`; `HTTPS + Bearer token`; `tunnel to /source-check/mcp`; `search · highlights`; `excerpts · verdict`; `run_approach`; `set_approach`; `reads approach · writes outcomes`; `every tool call`; `scored against answer_key.yaml`
+
+Before returning the image, proofread every string in the frame against this list letter by letter, check every arrow against the arrow check above, check that no label touches a boundary line, and check every outline for stray marks. If any label is misspelled, truncated, or duplicated, regenerate rather than delivering it. Note for whoever runs this prompt: image generators are unreliable with text even when given exact strings. Always proofread the delivered image against this list, and pay closest attention to the two large titles and the tool names, where errors are least likely to be noticed and most visible to readers.
+
+**Exclusions:** Do not add any logo, brand mark, icon or watermark. Do not add any legend, legend box, caption box, footnote, key takeaways box, callout box, or any other explanatory text block anywhere in the diagram. No "Note:", no "Key Takeaways:", no colour key, no numbered step badges, no approach badges, no verdict names, no dollar amounts, no sample chat messages, no sample JSON, no law names, no transcripts, no results tables. Do not draw a person, a robot, a plane, a book, a magnifying glass, a chat bubble, a laptop or computer outline, a browser window, a cloud shape, a database cylinder, a lock or key icon, a shield, a gavel or a scale. The diagram must contain only the five boundaries with their labels, the nodes, the tunnel, and the connection arrows with their labels. Nothing else. Do not render the diagram inside a browser window, a README page, a terminal window, a device frame, or any other mock-up; deliver the diagram alone, edge to edge on the canvas.

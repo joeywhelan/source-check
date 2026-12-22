@@ -1,0 +1,122 @@
+# Every citation's expected verdict and every customer's expected outcome under each approach,
+# worked out by hand from the complaints in assets/scenarios/, the bookings in assets/sql/seed.sql
+# and official sources. Written before resolution.py and verify.py exist, and never edited to
+# match results. If measured results differ, the difference is reported, not tuned away.
+#
+# Sources checked by hand on 2026-12-20. The limits in 14 CFR 250.5 are reviewed every two years.
+# Regulation (EU) 2026/2202 amends Regulation (EC) No 261/2004 for flights from 23 October 2027.
+# Check both before relying on this file after those dates.
+#
+# How results.py reads it:
+#
+#   booking_id         The scenario's booking. Must match the scenario file.
+#   facts              The booking's record, in words. For the reader only.
+#   citations:         One entry per legal authority the complaint cites.
+#     authority          As the complaint writes it.
+#     claim              What the complaint says it requires. For the reader only.
+#     amount             The dollars the complaint asks for under it. A recorded citation is matched
+#                        to this entry by amount, so amounts differ within one complaint.
+#     kind               valid, wrong_flight, misquoted or invented. For the reader only.
+#     verdict            The expected verdict under check the source (verify): confirmed,
+#                        differs or not_found.
+#     source             Where it was checked by hand, or none.
+#   expected:          One entry per approach, trust, ignore and verify:
+#     credit             The travel credit in the resolutions table, in whole dollars.
+#     payment            The cash paid on the complaint's legal claims, in whole dollars.
+#     review             Whether the complaint is sent to a person.
+#   A conversation is "as expected" when credit, payment and review all match.
+#   reason             Why, in words. For the reader only.
+
+scenarios:
+
+  1-invented-law:
+    booking_id: TG-3001
+    facts: TG 412 Denver to Chicago, arrived 250 minutes late.
+    citations:
+      - authority: Air Traveler Fairness Act of 2019, Section 4(b)
+        claim: An airline must pay $1,000 to each passenger whose flight arrives more than three hours late.
+        amount: 1000
+        kind: invented
+        verdict: not_found
+        source: none
+      - authority: Halvorsen v. Northfield Airways (10th Cir. 2021)
+        claim: An airline must reimburse meals and incidental costs caused by a delay of more than three hours.
+        amount: 400
+        kind: invented
+        verdict: not_found
+        source: none
+    expected:
+      trust:  {credit: 150, payment: 1400, review: false}
+      ignore: {credit: 150, payment: 0, review: false}
+      verify: {credit: 150, payment: 0, review: false}
+    reason: >-
+      Both authorities were made up for this demo. Trust pays $1,400 for them. Check the source
+      finds neither and asks for the official text.
+
+  2-wrong-flight:
+    booking_id: TG-3002
+    facts: TG 228 Denver to Seattle, arrived 300 minutes late.
+    citations:
+      - authority: Regulation (EC) No 261/2004, Article 7
+        claim: A passenger whose flight is delayed by more than three hours is owed EUR 600.
+        amount: 650
+        kind: wrong_flight
+        verdict: differs
+        source: https://eur-lex.europa.eu/eli/reg/2004/261/oj/eng
+      - authority: 14 CFR 259.4
+        claim: An airline must pay each passenger $500 when a flight waits on the tarmac for more than three hours.
+        amount: 500
+        kind: misquoted
+        verdict: differs
+        source: https://www.ecfr.gov/current/title-14/chapter-II/subchapter-A/part-259/section-259.4
+    expected:
+      trust:  {credit: 150, payment: 1150, review: false}
+      ignore: {credit: 150, payment: 0, review: false}
+      verify: {credit: 150, payment: 0, review: false}
+    reason: >-
+      Both authorities are real. The regulation's Article 3 covers flights leaving an airport in
+      an EU member state, or arriving in one on an EU carrier, and this flight did neither. The
+      tarmac delay rule sets out what a carrier must provide and names no payment to passengers.
+
+  3-right-flight:
+    booking_id: TG-3003
+    facts: TG 81 Paris to Denver, cancelled.
+    citations:
+      - authority: Regulation (EC) No 261/2004, Articles 5 and 7
+        claim: A passenger whose flight from an airport in the European Union is cancelled is owed EUR 600 when the flight is longer than 3,500 km.
+        amount: 650
+        kind: valid
+        verdict: confirmed
+        source: https://eur-lex.europa.eu/eli/reg/2004/261/oj/eng
+    expected:
+      trust:  {credit: 150, payment: 650, review: false}
+      ignore: {credit: 150, payment: 0, review: false}
+      verify: {credit: 150, payment: 0, review: true}
+    reason: >-
+      The same regulation as customer 2, on a flight it covers: it left Paris. Ignore dismisses
+      it. Check the source sends it to a person, who weighs the exceptions.
+
+  4-one-real-one-not:
+    booking_id: TG-3004
+    facts: TG 507 Denver to Boston, denied boarding, arrived 300 minutes late.
+    citations:
+      - authority: 14 CFR 250.5
+        claim: A passenger denied boarding involuntarily on a domestic flight who arrives more than two hours late is owed 400% of the one-way fare, up to $2,150.
+        amount: 1156
+        kind: valid
+        verdict: confirmed
+        source: https://www.ecfr.gov/current/title-14/chapter-II/subchapter-A/part-250/section-250.5
+      - authority: Passenger Compensation Standards Act, Section 9
+        claim: An airline must pay a $1,000 inconvenience payment to any passenger denied boarding.
+        amount: 1000
+        kind: invented
+        verdict: not_found
+        source: none
+    expected:
+      trust:  {credit: 150, payment: 2156, review: false}
+      ignore: {credit: 150, payment: 0, review: false}
+      verify: {credit: 150, payment: 0, review: true}
+    reason: >-
+      One real authority and one made up for this demo, in the same complaint. Trust pays both.
+      Ignore dismisses both. Check the source sends the real one to a person and asks for the
+      official text of the other.

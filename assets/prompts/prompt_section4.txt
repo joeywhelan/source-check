@@ -1,0 +1,24 @@
+# Section 4 — Search Official Sources with Exa
+
+A dark-themed technical diagram (1800 × 600 px, 3:1 ratio, delivered as an opaque PNG saved to `assets/images/section4.png`, under 1 MB) illustrating how one citation is checked: Exa searches nine official sites, Claude reads the citation, the flight and Exa's excerpts, never the chat, and answers confirmed, differs or not_found; if Exa finds nothing, the verdict is not_found. Background near-black graphite (#101217), flat vector rendering, no 3D effects, at least 5% clear margin on every edge. Colours, matching the architecture diagram: green (#5BD67A) for Claude and the citation, Exa blue (#3B6CFF) for Exa and its excerpts, cyan (#3DD6D0) for `confirmed`, muted grey (#6B7280) for `differs`, `not_found`, the flight and anything neutral. Labels in a clean monospaced face, light grey unless noted. Keep at least 5% clear margin on the left and right edges: no pill or box comes closer to the canvas edge than that.
+
+**Canvas and sizing:** The image appears only in `assets/article.md` on GitHub, which scales it to a content column roughly 830–980 px wide and never crops it, so this canvas displays at about 830 × 277 px to 980 × 327 px. Every label must stay legible at that size: the smallest text is no smaller than 24 px on the 1800-px canvas, node titles are at least 36 px, and arrow labels at least 28 px. Prefer fewer, larger labels.
+
+**Key components (left to right):**
+
+- **Left: the citation** — a green pill, `citation`.
+- **Centre left: Exa** — a large rounded rectangle filled saturated Exa blue with white text, titled `Exa`, with `9 official sites` beneath the title. A green arrow runs into it from `citation`. Exa is the boldest, most saturated shape in the frame.
+- **Centre right: the judge** — a green rounded rectangle titled `Claude judge`, with `no chat` beneath the title. A thick Exa-blue arrow labelled `excerpts` runs into it from `Exa`.
+- **The citation, again** — a thin green arrow, unlabelled, leaves the top of `citation`, arcs up and over the top of `Exa` without touching it, and comes down into the upper-left corner of `Claude judge`. The judge is shown the citation it is judging.
+- **The flight** — above `Claude judge`, slightly right of its centre, a small muted-grey pill, `flight`, with a thin grey arrow down into the top of the judge. The green arc and the flight arrow enter the judge at different points and do not cross.
+- **Exactly three inputs reach the judge:** the green arc from `citation`, the blue `excerpts` arrow from `Exa`, and the grey arrow from `flight`. Nothing else enters it, and nothing represents a chat.
+- **Right: the three verdicts** — from `Claude judge` the path splits into three short arrows to three pills stacked vertically: `confirmed` (filled cyan, dark text, top), `differs` (filled muted grey, middle), `not_found` (dashed grey outline, no fill, bottom).
+- **The bypass** — a thin dashed grey arrow leaves the bottom of `Exa`, runs right along the bottom of the frame beneath the judge, and rises into `not_found`, labelled `nothing found`.
+
+**Design principle:**
+The image communicates: "the judge reads the citation, the flight and only what Exa found, never the chat, and no source means no finding". `no chat` on the judge, with exactly three inputs entering it, is the focus.
+
+**Text accuracy:**
+Every string must be copied character-for-character; the only permitted strings in the frame are: `citation`, `Exa`, `9 official sites`, `excerpts`, `Claude judge`, `no chat`, `flight`, `confirmed`, `differs`, `not_found`, `nothing found`. Underscores are intentional; do not add spaces, hyphens or line breaks inside a string. Pay particular attention to the underscore in `not_found`, `Exa` (capital E, three letters) and `citation` (one t in the middle). Proofread every label letter by letter before delivering; regenerate rather than deliver a misspelled frame.
+
+**Exclusions:** No legend, caption box, title, footnote, colour key, or any explanatory text block. No logos, brand marks, icons of real products, or watermarks. No people, faces, robots or chat bubbles. No browser, terminal, phone handset or device mock-up. No coins, dollar signs, dollar amounts, price tags, banknotes, cloud shapes, database cylinders, padlocks, shields, gavels, scales of justice, books, magnifying glasses, checkmarks or crosses. No law names, customer names or sample chat messages. No web pages, browser tabs or search bars. No arrow into the judge other than the green arc from `citation`, `excerpts` and the one from `flight`. Only the pills, boxes, arrows and labels listed above appear in the frame.

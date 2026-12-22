@@ -1,0 +1,8 @@
+# ngrok refuses every request whose path is outside this demo's prefix, with a 404.
+on_http_request:
+  - expressions:
+      - "!req.url.path.startsWith('/source-check/')"
+    actions:
+      - type: deny
+        config:
+          status_code: 404

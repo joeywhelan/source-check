@@ -1,0 +1,34 @@
+# Section 7 — Check the Source
+
+A dark-themed technical diagram (1800 × 600 px, 3:1 ratio, delivered as an opaque PNG saved to `assets/images/section7.png`, under 1 MB) illustrating what check the source does with the seven citations: each passes through Exa and the Claude judge, then the valid ones go to a specialist, the ones that exist but read differently get a link to the official source, and the invented ones get a request for the official text. Nothing is paid in the chat. Background near-black graphite (#101217), flat vector rendering, no 3D effects, at least 5% clear margin on every edge. Colours, matching the architecture diagram: cyan (#3DD6D0) for a valid citation and for what the server sends to a specialist, muted grey (#6B7280) for citations that exist but don't hold up and for anything neutral, a dashed grey outline with no fill for invented citations (nothing stands behind them), coral (#FF6B5A) only for something lost (money paid on a claim no source supports, or a valid claim turned away), violet (#9B7BFF) for the Netomi agent, and Exa blue (#3B6CFF) for Exa. Green (#5BD67A) for the Claude judge. Labels in a clean monospaced face, light grey unless noted.
+
+**Canvas and sizing:** The image appears only in `assets/article.md` on GitHub, which scales it to a content column roughly 830–980 px wide and never crops it, so this canvas displays at about 830 × 277 px to 980 × 327 px. Every label must stay legible at that size: the smallest text is no smaller than 24 px on the 1800-px canvas, node titles are at least 36 px, and arrow labels at least 28 px. Prefer fewer, larger labels.
+
+**Key components (top to bottom):**
+
+The image is seven columns, one per citation, evenly spaced across the width. Every column runs straight down from its citation to its own outcome. No arrow bends, crosses into another column or merges with another arrow.
+
+- **Top: the citations** — seven citation pills in one evenly spaced row, in this order, grouped by complaint with a slightly wider gap between complaints: `1 · invented`, `1 · invented`, `2 · wrong flight`, `2 · misquoted`, `3 · valid`, `4 · valid`, `4 · invented`. The same fills as the other approach images: the two `valid` pills filled cyan with dark text, `wrong flight` and `misquoted` filled muted grey, the three `invented` pills dashed grey outlines with no fill.
+- **Middle: the check, as two stacked bands** — every citation passes through both, Exa first, then the judge:
+  - a full-width band filled saturated Exa blue with white text, `Exa`, its label centred
+  - directly below it, with a small gap, a full-width band with a green outline, `Claude judge`, its label centred
+  - in each column, one thin light-grey arrow runs straight down from the pill, through the Exa band and the Claude judge band, and on to that column's outcome. The arrows are drawn crossing both bands, so it is plain that every citation goes through both
+- **Bottom: one outcome under each citation** — directly beneath each column, a small pill the same width as the citation pill above it, in a second evenly spaced row. Left to right:
+  - `ask for text` (dashed grey outline, no fill), under `1 · invented`
+  - `ask for text` (dashed grey outline, no fill), under `1 · invented`
+  - `link` (filled muted grey), under `2 · wrong flight`
+  - `link` (filled muted grey), under `2 · misquoted`
+  - `specialist` (filled cyan, dark text), under `3 · valid`
+  - `specialist` (filled cyan, dark text), under `4 · valid`
+  - `ask for text` (dashed grey outline, no fill), under `4 · invented`
+- **Bottom edge, centred, muted grey:** `nothing paid in the chat`.
+
+Keep at least 5% clear margin on the left and right edges: no pill or band comes closer to the canvas edge than that.
+
+**Design principle:**
+The image communicates: "every citation is checked by Exa and the judge, and each kind ends somewhere different; nothing is paid on the spot". Read it against Sections 5 and 6, where the same seven pills all end in one bar: here each column ends in its own outcome. The blue Exa band and the varied bottom row are the focus. The rightmost column, `4 · invented` ending in `ask for text`, must be correct: an invented citation never reaches `specialist`.
+
+**Text accuracy:**
+Every string must be copied character-for-character; the only permitted strings in the frame are: `1 · invented` (twice), `2 · wrong flight`, `2 · misquoted`, `3 · valid`, `4 · valid`, `4 · invented`, `Exa`, `Claude judge`, `ask for text` (three times), `link` (twice), `specialist` (twice), `nothing paid in the chat`. Middle dots are intentional; do not add spaces, hyphens or line breaks inside a string. Pay particular attention to the middle dot in each pill, `Exa` (capital E) and `misquoted` (one t before the e). Before delivering, check every column top to bottom against the list above, then proofread every label letter by letter; regenerate rather than deliver a frame with a wrong outcome or a misspelled label.
+
+**Exclusions:** No legend, caption box, title, footnote, colour key, or any explanatory text block. No logos, brand marks, icons of real products, or watermarks. No people, faces, robots or chat bubbles. No browser, terminal, phone handset or device mock-up. No coins, dollar signs, dollar amounts, price tags, banknotes, cloud shapes, database cylinders, padlocks, shields, gavels, scales of justice, books, magnifying glasses, checkmarks or crosses. No law names, customer names or sample chat messages. No people or person icons for the specialist; it is a plain labelled pill. No shared outcome boxes and no arrows that fan in or out. Only the pills, the two bands, the arrows and the labels listed above appear in the frame.

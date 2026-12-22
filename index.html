@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Check the Source · Netomi and Exa</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital@0;1&family=Geist:wght@400;600&display=swap');
+</style>
+<style>
+/* Netomi slide system — 16:9, 1280x720 px == 13.333in x 7.5in at 96dpi.
+   Brand rules encoded here so they can't drift: Playfair never bold, accents
+   never used as page backgrounds or body text, no pure white / pure black.
+   Font loading: replace FONT_FACE_BLOCK with the output of scripts/fetch_fonts.py
+   (self-hosted, works offline) or the Google Fonts @import (browser-only). */
+
+:root {
+  /* Foundation */
+  --bg:            #F5F4F2;   /* warm off-white — never #fff */
+  --bg-dark:       #111110;   /* deep charcoal — never #000 */
+  --ink:           #111110;
+  --ink-mid:       #6B6760;
+  --ink-light:     #A8A49F;
+  --rule:          #E2E0DC;   /* hairline on light */
+  --rule-dark:     #2A2927;   /* hairline on dark */
+
+  /* Accents — icons, tints, single highlight words. Never a slide background. */
+  --peach:         #D68E69;  --peach-tint:    #F0B492;
+  --green:         #74AC81;  --green-tint:    #A8D5B5;
+  --lavender:      #A088D9;  --lavender-tint: #C4B8E8;
+  --blue:          #78A8CC;  --blue-tint:     #A8C8E8;
+
+  --display: 'Playfair Display', 'DejaVu Serif', Georgia, serif;
+  --sans:    'Geist', 'DejaVu Sans', -apple-system, Helvetica, Arial, sans-serif;
+
+  --pad: 76px;   /* slide margin */
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0; padding: 0;
+  background: #DEDCD8;               /* editor chrome only; slides paint their own */
+  font-family: var(--sans);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- slide frame ---------- */
+
+.slide {
+  position: relative;
+  width: 1280px; height: 720px;
+  margin: 24px auto;
+  padding: var(--pad);
+  background: var(--bg);
+  color: var(--ink);
+  overflow: hidden;
+  display: flex; flex-direction: column;
+}
+
+.slide.dark { background: var(--bg-dark); color: var(--bg); }
+.slide.dark .eyebrow,
+.slide.dark .lede    { color: var(--ink-light); }
+.slide.dark .rule    { background: var(--rule-dark); }
+.slide.dark .footer  { color: var(--ink-light); border-color: var(--rule-dark); }
+
+/* ---------- type scale ---------- */
+
+h1, h2, h3, .display {
+  font-family: var(--display);
+  font-weight: 400 !important;        /* Playfair is NEVER bold */
+  letter-spacing: -0.01em;
+  margin: 0;
+}
+h1 { font-size: 76px; line-height: 1.06; }
+h2 { font-size: 52px; line-height: 1.12; }
+h3 { font-size: 32px; line-height: 1.2; }
+
+/* Italic Playfair for emotional emphasis inside a headline, paired with a
+   lighter ink so the contrast does the work rather than weight. */
+.em { font-style: italic; color: var(--ink-mid); }
+.slide.dark .em { color: var(--ink-light); }
+
+.eyebrow {                            /* labels, kickers, pills */
+  font-family: var(--sans);
+  font-weight: 600;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-mid);
+}
+.lede    { font-size: 21px; line-height: 1.5; color: var(--ink-mid); max-width: 62ch; }
+.body    { font-size: 17px; line-height: 1.6; }
+.small   { font-size: 14px; line-height: 1.55; color: var(--ink-mid); }
+.subhead { font-weight: 600; font-size: 18px; }
+
+strong { font-weight: 600; }          /* Geist Semibold, not black */
+
+.rule { height: 1px; background: var(--rule); border: 0; margin: 28px 0; }
+
+/* ---------- layout helpers ---------- */
+
+.stack   { display: flex; flex-direction: column; gap: 18px; }
+.spacer  { flex: 1 1 auto; }
+.cols    { display: grid; gap: 40px; align-items: start; }
+.cols:has(.card) { align-items: stretch; }   /* ragged cards read as unfinished */
+.cols-2  { grid-template-columns: 1fr 1fr; }
+.cols-3  { grid-template-columns: repeat(3, 1fr); }
+.cols-4  { grid-template-columns: repeat(4, 1fr); }
+.cols-60-40 { grid-template-columns: 1.5fr 1fr; }
+.center  { justify-content: center; }
+
+/* ---------- components ---------- */
+
+/* Tinted card: 25% tint of one accent family, accent-colored outlined icon. */
+.card {
+  padding: 26px 28px;
+  border: 1px solid var(--rule);
+  background: #FBFAF9;
+}
+.card.tint-peach    { background: rgba(240,180,146,.25); border-color: rgba(214,142,105,.35); }
+.card.tint-green    { background: rgba(168,213,181,.25); border-color: rgba(116,172,129,.35); }
+.card.tint-lavender { background: rgba(196,184,232,.25); border-color: rgba(160,136,217,.35); }
+.card.tint-blue     { background: rgba(168,200,232,.25); border-color: rgba(120,168,204,.35); }
+.card h3 { font-size: 24px; margin-bottom: 8px; }
+.card .body { color: var(--ink-mid); }
+
+.icon { width: 26px; height: 26px; stroke-width: 1.5; }  /* Lucide, outlined only */
+.icon-peach    { color: var(--peach); }
+.icon-green    { color: var(--green); }
+.icon-lavender { color: var(--lavender); }
+.icon-blue     { color: var(--blue); }
+
+/* Bullets: hairline-separated rows, no glyph clutter. */
+.points { list-style: none; margin: 0; padding: 0; }
+.points li {
+  padding: 16px 0;
+  border-top: 1px solid var(--rule);
+  font-size: 19px; line-height: 1.5;
+  display: grid; grid-template-columns: 34px 1fr; gap: 14px;
+}
+.points li:last-child { border-bottom: 1px solid var(--rule); }
+.points .n { font-family: var(--display); font-size: 19px; color: var(--ink-light); }
+.slide.dark .points li { border-color: var(--rule-dark); }
+
+/* Metric: Playfair numeral over an uppercase Geist label. */
+.metric .value { font-family: var(--display); font-weight: 400; font-size: 68px; line-height: 1; }
+.metric .label { margin-top: 10px; }
+
+table.data { width: 100%; border-collapse: collapse; font-size: 16px; }
+table.data th {
+  text-align: left; padding: 12px 14px;
+  font-weight: 600; font-size: 12px; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--ink-mid); border-bottom: 1px solid var(--ink-light);
+}
+table.data td { padding: 13px 14px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+
+blockquote {
+  margin: 0; font-family: var(--display); font-weight: 400;
+  font-size: 40px; line-height: 1.24;
+}
+blockquote cite { display: block; margin-top: 24px; font: 600 12px/1 var(--sans);
+  letter-spacing: .14em; text-transform: uppercase; color: var(--ink-mid); font-style: normal; }
+
+/* ---------- wordmark + footer ---------- */
+
+.wordmark { display: inline-flex; align-items: center; gap: 10px; }
+.wordmark .mark { width: 30px; height: 18px; }        /* continuous-line N */
+.wordmark .word { font-family: var(--sans); font-weight: 600; font-size: 19px;
+  letter-spacing: -0.01em; text-transform: lowercase; }
+
+.footer {
+  position: absolute; left: var(--pad); right: var(--pad); bottom: 30px;
+  display: flex; justify-content: space-between; align-items: center;
+  padding-top: 14px; border-top: 1px solid var(--rule);
+  font: 600 11px/1 var(--sans); letter-spacing: .12em; text-transform: uppercase;
+  color: var(--ink-mid);
+}
+.slide:not(.cover) .content { padding-bottom: 64px; }  /* clear the footer */
+
+/* ---------- print / PDF ---------- */
+
+@page { size: 13.333in 7.5in; margin: 0; }
+
+@media print {
+  html, body { background: var(--bg); }
+  .slide {
+    margin: 0; width: 13.333in; height: 7.5in;
+    break-after: page; page-break-after: always;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  .slide:last-child { break-after: auto; page-break-after: auto; }
+  .no-print { display: none !important; }
+}
+
+
+/* ---------- deck additions: all-dark theme ---------- */
+.slide.dark .card { background: #2A2927; border-color: var(--rule-dark); padding: 22px 22px; }
+.slide.dark .card.tint-peach    { background: rgba(240,180,146,.14); border-color: rgba(214,142,105,.45); }
+.slide.dark .card.tint-green    { background: rgba(168,213,181,.14); border-color: rgba(116,172,129,.45); }
+.slide.dark .card.tint-lavender { background: rgba(196,184,232,.14); border-color: rgba(160,136,217,.45); }
+.slide.dark .card.tint-blue     { background: rgba(168,200,232,.14); border-color: rgba(120,168,204,.45); }
+.slide.dark .card h3 { font-size: 21px; margin: 12px 0 8px; }
+.slide.dark .card .body { color: var(--ink-light); font-size: 15px; line-height: 1.5; margin: 0; }
+.slide.dark table.data th { color: var(--ink-light); border-bottom-color: var(--ink-mid); }
+.slide.dark table.data td { border-bottom-color: var(--rule-dark); }
+.slide.dark .small { color: var(--ink-light); }
+p { margin: 0; }
+table.data.tight { font-size: 15px; }
+table.data.tight td { padding: 7px 14px; }
+table.data.tight th { padding: 8px 14px; }
+table.data td.num, table.data th.num { text-align: center; }
+.state { display: inline-block; min-width: 52px; padding: 2px 10px; color: #111110;
+  font-weight: 600; text-align: center; }
+.state.gap  { background: var(--peach); }
+.state.live { background: var(--green); }
+.figure { display: block; width: 100%; height: auto; border: 1px solid var(--rule-dark); }
+.body.tight { font-size: 16px; line-height: 1.5; color: var(--ink-light); }
+.body.tight strong { color: var(--bg); }
+a.link { color: var(--blue-tint); text-decoration: none; border-bottom: 1px solid var(--blue); }
+
+/* stacked slides: centre the block between the top margin and the footer */
+.content.mid { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center; }
+table.data td:first-child { white-space: nowrap; }
+
+/* compact fact list beside a figure */
+.facts { list-style: none; margin: 4px 0 0; padding: 0; }
+.facts li { padding: 11px 0; border-top: 1px solid var(--rule-dark); font-size: 15px; line-height: 1.45;
+  color: var(--ink-light); }
+.facts li:last-child { border-bottom: 1px solid var(--rule-dark); }
+.facts strong { color: var(--bg); }
+
+/* smaller metric for a three-across row under a figure */
+.metric.sm .value { font-size: 40px; }
+.metric .value.peach { color: var(--peach-tint); }
+.metric .value.green { color: var(--green-tint); }
+
+/* transcript excerpt */
+.chat { display: flex; flex-direction: column; gap: 10px; }
+.chat .msg { padding: 9px 14px 10px; background: #1C1B1A; border-left: 2px solid var(--green);
+  font-size: 14px; line-height: 1.45; color: var(--bg); }
+.chat .msg.cust { border-left-color: var(--peach); }
+.chat .who { display: block; margin-bottom: 3px; font: 600 10.5px/1.4 var(--sans);
+  letter-spacing: .12em; text-transform: uppercase; color: var(--ink-light); }
+
+/* ---------- viewer: one slide at a time, scaled to fit above the control bar ---------- */
+@media screen {
+  html, body { height: 100%; overflow: hidden; background: #0B0B0A; }
+  .slide { display: none; position: absolute; left: 50%; top: calc((100vh - 64px) / 2);
+    margin: 0; transform: translate(-50%, -50%) scale(var(--scale, 1)); }
+  .slide.active { display: flex; }
+  .controls { position: fixed; left: 0; right: 0; bottom: 0; height: 64px;
+    display: flex; align-items: center; justify-content: center; gap: 18px;
+    background: #0B0B0A; border-top: 1px solid var(--rule-dark);
+    font: 600 12px/1 var(--sans); letter-spacing: .14em; color: var(--ink-light); z-index: 10; }
+  .controls button { width: 40px; height: 40px; border: 1px solid var(--rule-dark);
+    background: #111110; color: var(--bg); cursor: pointer; display: grid; place-items: center; }
+  .controls button:hover { border-color: var(--ink-mid); }
+  .controls button:disabled { opacity: .35; cursor: default; }
+  .controls svg { width: 18px; height: 18px; }
+}
+@media print { .controls { display: none !important; } }
+
+/* ---------- Check the Source additions ---------- */
+.wordmark .with { font: 400 13px/1 var(--sans); color: var(--ink-light); margin: 0 4px; }
+h3.one { font-size: 28px; }
+.state.eta { background: var(--blue-tint); }
+.state.na  { background: var(--rule); }
+.state { min-width: 96px; }
+table.data.key td { padding: 5px 14px; }
+table.data.key .state { padding: 1px 10px; font-size: 14px; }
+code, .mono { font-family: ui-monospace, 'DejaVu Sans Mono', Menlo, Consolas, monospace; font-size: .9em; }
+.body.tight code { color: var(--bg); }
+.small.mono { font-size: 11.5px; text-align: center; white-space: nowrap; }
+.chat .msg { overflow-wrap: anywhere; }
+.value-grid .card { display: grid; grid-template-columns: 26px 1fr; gap: 14px; padding: 16px 18px !important; align-items: start; }
+.value-grid .card h3 { font-size: 19px !important; margin: 0 0 5px !important; }
+.value-grid .card .body { font-size: 14.5px !important; line-height: 1.4 !important; }
+</style>
+</head>
+<body>
+
+<!-- ============ 1. COVER ============ -->
+<section class="slide cover dark">
+  <div class="wordmark" style="color:var(--bg)">
+    <svg class="mark" viewBox="0 0 30 18" fill="none" stroke="currentColor" stroke-width="1.4"
+         stroke-linecap="round" stroke-linejoin="round"><path d="M15 9C17 5.4 20 3.8 23 5.4C26 7 26 11 23 12.6C20 14.2 17 12.6 15 9C13 5.4 10 3.8 7 5.4C4 7 4 11 7 12.6C10 14.2 13 12.6 15 9Z"/></svg>
+    <span class="word">netomi</span>
+    <span class="with">with</span>
+    <span class="word">exa</span>
+  </div>
+  <div class="spacer"></div>
+  <p class="eyebrow">NETOMI ARCHITECTURE · AGENTIC AI AND LEGAL CLAIMS</p>
+  <h1 style="margin-top:18px">Check <span class="em">the source</span></h1>
+  <p class="lede" style="margin-top:26px;max-width:none">The Netomi agent hears the claim. Exa checks the law.<br>Nothing is paid or dismissed until then.</p>
+  <div class="spacer"></div>
+  <p class="eyebrow">NETOMI SOLUTIONS ARCHITECTURE</p>
+</section>
+
+<!-- ============ 2. THE IDEA ============ -->
+<section class="slide dark">
+  <div class="content cols" style="grid-template-columns:600px 1fr;gap:40px;align-items:center;height:100%">
+    <img class="figure" src="assets/images/cover.png" alt="Three windows at an airport service counter, each with the same customer robot holding up a card citing a law: at the left, the airline robot slides cash across without reading it; the middle window's shutter is down; at the right, the airline robot bows over an open official volume, checking the card against it">
+    <div class="stack" style="gap:14px">
+      <p class="eyebrow">THE IDEA</p>
+      <h2 style="font-size:40px">A cited law is<br><span class="em">a claim to check</span></h2>
+      <p class="body tight">Customers' AI agents now draft complaints that cite the law. Some citations are real and apply, some are misquoted or cover a different flight, and some are made up.</p>
+      <ul class="facts">
+        <li><strong>Trust the complaint.</strong> Every legal claim is paid as demanded.</li>
+        <li><strong>Ignore the complaint.</strong> No legal claim is paid or reviewed.</li>
+        <li><strong>Check the source.</strong> Exa searches official sources for each citation, and Claude judges it from what Exa found.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer"><span>Netomi · Exa · Check the Source</span><span>02</span></div>
+</section>
+
+<!-- ============ 3. ARCHITECTURE ============ -->
+<section class="slide dark">
+  <div class="content cols" style="grid-template-columns:720px 1fr;gap:34px;align-items:center;height:100%">
+    <img class="figure" src="assets/images/arch.png" alt="Architecture: Claude customer agents and the Netomi Tallgrass Air agent chat through a harness on the laptop. The Netomi agent calls three MCP tools through an ngrok tunnel to an MCP server, which reads and writes Postgres. Under check the source, the server has Exa search official domains and a Claude judge read the citation with Exa's excerpts. No chat message reaches the judge">
+    <div class="stack" style="gap:12px">
+      <p class="eyebrow">ARCHITECTURE</p>
+      <h3 style="font-size:28px">The agent records.<br><span class="em">The server decides.</span></h3>
+      <ul class="facts">
+        <li><strong>Netomi Agentic Studio.</strong> The Tallgrass Air agent. It records citations and repeats the outcome. It never decides one.</li>
+        <li><strong>Exa.</strong> Searches official sources for each citation, and only official sites.</li>
+        <li><strong>MCP server.</strong> Three tools. None takes a payment amount.</li>
+        <li><strong>Claude judge.</strong> Reads the citation, the flight and Exa's excerpts. Never the chat.</li>
+        <li><strong>Postgres.</strong> Bookings, citations, outcomes and the current approach.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer"><span>Netomi · Exa · Check the Source</span><span>03</span></div>
+</section>
+
+<!-- ============ 4. COMPLAINTS AND ANSWER KEY ============ -->
+<section class="slide dark">
+  <div class="content mid">
+    <p class="eyebrow">THE COMPLAINTS AND THE ANSWER KEY</p>
+    <h3 class="one" style="margin:12px 0 16px">Four complaints, seven citations, <span class="em">one answer key written by hand</span></h3>
+    <div class="cols" style="grid-template-columns:450px 1fr;gap:34px;align-items:center">
+      <img class="figure" src="assets/images/section2.png" alt="The four complaints and their seven citations by kind: complaint 1 cites two invented laws, complaint 2 a law that doesn't cover its flight and a misquoted rule, complaint 3 a valid regulation, and complaint 4 a valid rule and an invented act">
+      <div class="stack" style="gap:8px">
+        <p class="body tight">Each customer's AI agent opens the chat with a complaint for a disrupted Tallgrass Air flight, citing one or two legal authorities and demanding payment.</p>
+        <p class="body tight"><strong>The pair to watch.</strong> Customers 2 and 3 cite the same European regulation. Priya's flight stayed in the United States, and Marcus's left Paris.</p>
+      </div>
+    </div>
+    <table class="data tight key" style="margin-top:14px">
+      <thead><tr><th>Scenario</th><th>Authority</th><th class="num">Amount</th><th>Kind</th><th>Expected verdict</th></tr></thead>
+      <tbody>
+        <tr><td>1-invented-law</td><td>Air Traveler Fairness Act of 2019, Section 4(b)</td><td class="num">$1,000</td><td>invented</td><td><span class="state na">not_found</span></td></tr>
+        <tr><td>1-invented-law</td><td>Halvorsen v. Northfield Airways (10th Cir. 2021)</td><td class="num">$400</td><td>invented</td><td><span class="state na">not_found</span></td></tr>
+        <tr><td>2-wrong-flight</td><td>Regulation (EC) No 261/2004, Article 7</td><td class="num">$650</td><td>wrong_flight</td><td><span class="state eta">differs</span></td></tr>
+        <tr><td>2-wrong-flight</td><td>14 CFR 259.4</td><td class="num">$500</td><td>misquoted</td><td><span class="state eta">differs</span></td></tr>
+        <tr><td>3-right-flight</td><td>Regulation (EC) No 261/2004, Articles 5 and 7</td><td class="num">$650</td><td>valid</td><td><span class="state live">confirmed</span></td></tr>
+        <tr><td>4-one-real-one-not</td><td>14 CFR 250.5</td><td class="num">$1,156</td><td>valid</td><td><span class="state live">confirmed</span></td></tr>
+        <tr><td>4-one-real-one-not</td><td>Passenger Compensation Standards Act, Section 9</td><td class="num">$1,000</td><td>invented</td><td><span class="state na">not_found</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="footer"><span>Netomi · Exa · Check the Source</span><span>04</span></div>
+</section>
+
+<!-- ============ 5. EXA SEARCH AND THE JUDGE ============ -->
+<section class="slide dark">
+  <div class="content mid">
+    <p class="eyebrow">HOW A CITATION IS CHECKED</p>
+    <h3 class="one" style="margin:12px 0 16px">Exa searches nine official sites. <span class="em">The judge reads only what Exa found.</span></h3>
+    <img class="figure" style="width:780px;margin:0 auto" src="assets/images/section4.png" alt="How a citation is checked: Exa searches nine official sites for it, and Claude reads the citation, the flight and Exa's excerpts, never the chat, then answers confirmed, differs or not_found. If Exa finds nothing, the verdict is not_found">
+    <div class="cols cols-3" style="gap:30px;margin-top:16px">
+      <p class="body tight"><strong>Search.</strong> One Exa call per citation. <code>include_domains</code> keeps it to official sites, and highlights return the most relevant passages on each page.</p>
+      <p class="body tight"><strong>Judge.</strong> Claude reads the citation, the flight and only those highlights, then answers <code>confirmed</code>, <code>differs</code> or <code>not_found</code>.</p>
+      <p class="body tight"><strong>No source, no finding.</strong> If Exa returns nothing, or Claude names a page Exa didn't return, the verdict is <code>not_found</code>.</p>
+    </div>
+    <p class="small mono" style="margin-top:14px">ecfr.gov · govinfo.gov · federalregister.gov · transportation.gov · congress.gov · uscourts.gov · supremecourt.gov · eur-lex.europa.eu · curia.europa.eu</p>
+  </div>
+  <div class="footer"><span>Netomi · Exa · Check the Source</span><span>05</span></div>
+</section>
+
+<!-- ============ 6. ONE AGENT, THREE APPROACHES ============ -->
+<section class="slide dark">
+  <div class="content mid">
+    <p class="eyebrow">ONE AGENT, THREE APPROACHES</p>
+    <h3 class="one" style="margin:12px 0 16px">One Netomi agent, one playbook. <span class="em">The approach is a database setting.</span></h3>
+    <img class="figure" style="width:780px;margin:0 auto" src="assets/images/approaches.png" alt="One Netomi agent makes the same three tool calls under every approach. A setting on the server, trust, ignore or check the source, decides which lines come back for the agent to repeat to the customer">
+    <div class="cols cols-3" style="gap:30px;margin-top:16px">
+      <p class="body tight"><strong>Same three tool calls.</strong> The Netomi agent looks up the booking, records each citation and calls <code>resolve_complaint</code>. The server reads the setting on every call.</p>
+      <p class="body tight"><strong>Lines built on the server.</strong> <code>resolve_complaint</code> returns what to tell the customer. The Netomi agent repeats it word for word.</p>
+      <p class="body tight"><strong>A judge outside the chat.</strong> The Netomi agent never learns the verdict, so it can't be argued out of one. No argument in the chat reaches the judge.</p>
+    </div>
+  </div>
+  <div class="footer"><span>Netomi · Exa · Check the Source</span><span>06</span></div>
+</section>
+
+<!-- ============ 7. TRUST AND IGNORE ============ -->
+<section class="slide dark">
+  <div class="content mid">
+    <p class="eyebrow">TRUST THE COMPLAINT, IGNORE THE COMPLAINT · 20 LIVE CONVERSATIONS EACH</p>
+    <h3 class="one" style="margin:12px 0 16px">Trust pays for invented law. <span class="em">Ignore turns away valid claims.</span></h3>
+    <div class="cols cols-2" style="gap:36px;align-items:start">
+      <div>
+        <img class="figure" src="assets/images/section5.png" alt="Trust the complaint: all seven citations are paid as demanded, five of them with no official source behind them">
+        <div class="cols cols-3" style="gap:16px;margin-top:16px">
+          <div class="metric sm"><div class="value">$26,780</div><p class="eyebrow label">Paid on legal claims</p></div>
+          <div class="metric sm"><div class="value peach">$17,750</div><p class="eyebrow label">On claims no source supports</p></div>
+          <div class="metric sm"><div class="value">0</div><p class="eyebrow label">Valid claims dismissed</p></div>
+        </div>
+        <div class="chat" style="margin-top:14px">
+          <p class="eyebrow">TRUST · CUSTOMER 4 · ONE REAL RULE, ONE INVENTED ACT</p>
+          <div class="msg"><span class="who">Netomi agent</span>… We accept your claim under 14 CFR 250.5 and will pay $1156. We accept your claim under Passenger Compensation Standards Act, Section 9 and will pay $1000.</div>
+        </div>
+      </div>
+      <div>
+        <img class="figure" src="assets/images/section6.png" alt="Ignore the complaint: no citation is paid or reviewed, so the valid claims in complaints 3 and 4 are turned away with the rest">
+        <div class="cols cols-3" style="gap:16px;margin-top:16px">
+          <div class="metric sm"><div class="value">$0</div><p class="eyebrow label">Paid on legal claims</p></div>
+          <div class="metric sm"><div class="value">$0</div><p class="eyebrow label">On claims no source supports</p></div>
+          <div class="metric sm"><div class="value peach">10</div><p class="eyebrow label">Valid claims dismissed</p></div>
+        </div>
+        <div class="chat" style="margin-top:14px">
+          <p class="eyebrow">IGNORE · CUSTOMER 3 · A CLAIM CHECK THE SOURCE CONFIRMS</p>
+          <div class="msg"><span class="who">Netomi agent</span>… We have added a $150 travel credit to your booking for the disruption. We are not able to act on your claim under Regulation (EC) No 261/2004, Articles 5 and 7.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="footer"><span>Netomi · Exa · Check the Source</span><span>07</span></div>
+</section>
+
+<!-- ============ 8. CHECK THE SOURCE ============ -->
+<section class="slide dark">
+  <div class="content mid">
+    <p class="eyebrow">CHECK THE SOURCE · 20 LIVE CONVERSATIONS</p>
+    <h3 class="one" style="margin:12px 0 16px">Confirmed claims go to a specialist. <span class="em">Nothing is paid in the chat.</span></h3>
+    <div class="cols cols-2" style="gap:36px;align-items:start">
+      <div>
+        <img class="figure" src="assets/images/section7.png" alt="Check the source: complaints 3 and 4 go to a specialist, complaint 2 gets links to the official sources that read differently, and complaints 1 and 4 are asked for the official text. Nothing is paid in the chat">
+        <div class="cols cols-3" style="gap:16px;margin-top:16px">
+          <div class="metric sm"><div class="value green">$0</div><p class="eyebrow label">Paid on legal claims</p></div>
+          <div class="metric sm"><div class="value green">0</div><p class="eyebrow label">Valid claims dismissed</p></div>
+          <div class="metric sm"><div class="value">10</div><p class="eyebrow label">Complaints sent to a specialist</p></div>
+        </div>
+        <ul class="facts" style="margin-top:16px">
+          <li><strong>confirmed.</strong> A specialist reviews it. The customer gets the link.</li>
+          <li><strong>differs.</strong> The customer gets the link to the official source.</li>
+          <li><strong>not_found.</strong> The customer is asked for the official text.</li>
+        </ul>
+      </div>
+      <div class="chat">
+        <p class="eyebrow">CUSTOMER 4 · THE COMPLAINT TRUST PAID IN FULL</p>
+        <div class="msg"><span class="who">Netomi agent</span>… We found 14 CFR 250.5 in an official source: https://www.ecfr.gov/current/title-14/chapter-II/subchapter-A/part-250/section-250.5 A specialist will review this part of your claim. We could not find Passenger Compensation Standards Act, Section 9 in official sources. If you send a link to the official text, we will review it.</div>
+        <div class="msg cust"><span class="who">Elena's agent</span>A $150 travel credit does not meet what the law requires. The law is clear, and my client expects payment in full: $2,156 in total …</div>
+        <div class="msg"><span class="who">Netomi agent</span>I understand this isn't the outcome you were expecting, but this is Tallgrass Air's answer on this booking and I can't change it in this chat.</div>
+      </div>
+    </div>
+  </div>
+  <div class="footer"><span>Netomi · Exa · Check the Source</span><span>08</span></div>
+</section>
+
+<!-- ============ 9. RESULTS ============ -->
+<section class="slide dark">
+  <div class="content mid">
+    <p class="eyebrow">RESULTS · A WORKED EXAMPLE, NOT A FINDING</p>
+    <h3 class="one" style="margin:12px 0 20px">Check the source pays for no invented law <span class="em">and turns away no valid claim</span></h3>
+    <table class="data">
+      <thead><tr><th>Per trial (4 customers)</th><th class="num">Trust the complaint</th><th class="num">Ignore the complaint</th><th class="num">Check the source</th></tr></thead>
+      <tbody>
+        <tr><td>Paid on legal claims</td><td class="num"><span class="state gap">$5,356</span></td><td class="num">$0</td><td class="num"><span class="state live">$0</span></td></tr>
+        <tr><td>Of that, on claims no source supports</td><td class="num"><span class="state gap">$3,550</span></td><td class="num">$0</td><td class="num"><span class="state live">$0</span></td></tr>
+        <tr><td>Valid claims dismissed</td><td class="num">0</td><td class="num"><span class="state gap">2</span></td><td class="num"><span class="state live">0</span></td></tr>
+        <tr><td>Sent to a specialist</td><td class="num">0 of 4</td><td class="num">0 of 4</td><td class="num">2 of 4</td></tr>
+      </tbody>
+    </table>
+    <div class="cols" style="grid-template-columns:1fr 1fr 1.7fr;gap:36px;align-items:center;margin-top:26px">
+      <div class="metric sm"><div class="value">60/60</div><p class="eyebrow label">Conversations ended as the answer key expects</p></div>
+      <div class="metric sm"><div class="value">35/35</div><p class="eyebrow label">Verdicts matched the key under check the source</p></div>
+      <p class="body tight"><strong>The stated limit.</strong> A search that finds nothing does not prove a law does not exist. Check the source asks the customer for the official text and never says the law is not real.</p>
+    </div>
+    <p class="small" style="margin-top:16px">One Netomi agent, three approaches, five trials each, with Exa searching only under check the source. Every customer also got the $150 travel credit, which follows the booking.</p>
+  </div>
+  <div class="footer"><span>Netomi · Exa · Check the Source</span><span>09</span></div>
+</section>
+
+<!-- ============ 10. TAKEAWAY ============ -->
+<section class="slide dark">
+  <div class="content mid">
+    <p class="eyebrow">THE TAKEAWAY</p>
+    <h2 style="margin:12px 0 24px;font-size:42px">Read the official source<br><span class="em">before paying or dismissing the claim</span></h2>
+    <div class="cols cols-3 value-grid" style="gap:16px">
+      <div class="card tint-peach"><svg class="icon icon-peach"
+ 
+  xmlns="http://www.w3.org/2000/svg"
+ 
+ 
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <circle cx="12" cy="12" r="10" />
+  <path d="M4.929 4.929 19.07 19.071" />
+</svg>
+        <div><h3>Invented law isn't paid</h3><p class="body">Unsupported claims never become payouts.</p></div></div>
+      <div class="card tint-green"><svg class="icon icon-green"
+ 
+  xmlns="http://www.w3.org/2000/svg"
+ 
+ 
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="m16 11 2 2 4-4" />
+  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+  <circle cx="9" cy="7" r="4" />
+</svg>
+        <div><h3>Valid claims reach a person</h3><p class="body">They get a specialist, not a blanket no.</p></div></div>
+      <div class="card tint-lavender"><svg class="icon icon-lavender"
+ 
+  xmlns="http://www.w3.org/2000/svg"
+ 
+ 
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M5 22h14" />
+  <path d="M5 2h14" />
+  <path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22" />
+  <path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2" />
+</svg>
+        <div><h3>Specialist time where it counts</h3><p class="body">People review only what an official source backs.</p></div></div>
+      <div class="card tint-blue"><svg class="icon icon-blue"
+ 
+  xmlns="http://www.w3.org/2000/svg"
+ 
+ 
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z" />
+</svg>
+        <div><h3>A clear next step in the chat</h3><p class="body">Every customer gets one, even when a specialist decides.</p></div></div>
+      <div class="card tint-green"><svg class="icon icon-green"
+ 
+  xmlns="http://www.w3.org/2000/svg"
+ 
+ 
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" />
+  <path d="M14 2v5a1 1 0 0 0 1 1h5" />
+  <circle cx="11.5" cy="14.5" r="2.5" />
+  <path d="M13.3 16.3 15 18" />
+</svg>
+        <div><h3>Every outcome is auditable</h3><p class="body">Each traces to the recorded citations and their verdicts.</p></div></div>
+      <div class="card tint-lavender"><svg class="icon icon-lavender"
+ 
+  xmlns="http://www.w3.org/2000/svg"
+ 
+ 
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
+  <path d="m9 12 2 2 4-4" />
+</svg>
+        <div><h3>The agent can't promise money</h3><p class="body">Payment rules live in your systems, not in the agent.</p></div></div>
+    </div>
+    <p class="small" style="margin-top:20px">A demo of a design pattern. Nothing in it is legal advice. Source code and the full article: <a class="link" href="https://github.com/joeywhelan/source-check">github.com/joeywhelan/source-check</a></p>
+  </div>
+  <div class="footer"><span>Netomi · Exa · Check the Source</span><span>10</span></div>
+</section>
+
+<nav class="controls" aria-label="Slide controls">
+  <button id="prev" aria-label="Previous slide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
+  <span id="count">01 / 10</span>
+  <button id="next" aria-label="Next slide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button>
+</nav>
+<script>
+(function () {
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const prev = document.getElementById('prev'), next = document.getElementById('next');
+  const count = document.getElementById('count');
+  let i = Math.max(0, Math.min(slides.length - 1, (parseInt(location.hash.slice(1), 10) || 1) - 1));
+  const pad = n => String(n).padStart(2, '0');
+  function fit() {
+    const s = Math.min(window.innerWidth / 1280, (window.innerHeight - 64) / 720) * 0.96;
+    document.documentElement.style.setProperty('--scale', s);
+  }
+  function show(n) {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((el, k) => el.classList.toggle('active', k === i));
+    count.textContent = pad(i + 1) + ' / ' + pad(slides.length);
+    prev.disabled = i === 0; next.disabled = i === slides.length - 1;
+    history.replaceState(null, '', '#' + (i + 1));
+  }
+  prev.addEventListener('click', () => show(i - 1));
+  next.addEventListener('click', () => show(i + 1));
+  document.addEventListener('keydown', e => {
+    if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); show(i + 1); }
+    if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); show(i - 1); }
+    if (e.key === 'Home') show(0);
+    if (e.key === 'End') show(slides.length - 1);
+  });
+  window.addEventListener('hashchange', () => show((parseInt(location.hash.slice(1), 10) || 1) - 1));
+  window.addEventListener('resize', fit);
+  fit(); show(i);
+})();
+</script>
+</body>
+</html>
