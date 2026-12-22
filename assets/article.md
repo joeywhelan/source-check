@@ -160,7 +160,7 @@ def search_exa(authority: str, claim: str) -> list[dict]:
     return sources
 ```
 
-All seven verdicts matched the answer key. Customers 2 and 3 cite the same regulation, and Exa found the same EUR-Lex page for both. The flight made the difference: Denver to Seattle differs, and Paris to Denver is confirmed.
+All seven verdicts matched the answer key. Customers 2 and 3 cite the same regulation, and Exa found the same EUR-Lex page for both. Only the flights were different, and so were the verdicts: `differs` for Priya's flight from Denver to Seattle, and `confirmed` for Marcus's flight from Paris to Denver.
 
 | scenario           | authority                                        | verdict   | expected verdict | page Exa found                                                                       |
 | ------------------ | ------------------------------------------------ | --------- | ---------------- | ------------------------------------------------------------------------------------ |
@@ -282,7 +282,8 @@ A search that finds nothing does not prove a law does not exist, so check the so
 - Check the source does neither: confirmed claims go to a person.
 - The judge never sees the chat. Pressure changes nothing.
 - One Netomi agent throughout. The approach is a database setting.
-- The cost: specialist reviews, and no proof a law doesn't exist.
+- The cost: a specialist has to review every confirmed claim.
+- The limit: a search that finds nothing doesn't prove a law doesn't exist, so the customer is asked for the official text.
 
 **The takeaway:** a cited law is a claim to check. Read the official source before paying or dismissing it.
 
