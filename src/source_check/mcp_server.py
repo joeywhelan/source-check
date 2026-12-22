@@ -338,11 +338,57 @@ def under_prefix(app, prefix: str):
     return prefixed
 
 
+def initialize_line(body: bytes, user_agent: str) -> str | None:
+    """The log line for an MCP `initialize` request, or None for any other request.
+
+    A client names the MCP spec version it wants in `initialize`, as `protocolVersion`.
+    """
+    try:
+        request = json.loads(body)
+    except ValueError:
+        return None
+    if not isinstance(request, dict) or request.get("method") != "initialize":
+        return None
+    params = request.get("params") or {}
+    return (f"MCP initialize from {user_agent}: protocolVersion {params.get('protocolVersion')}, "
+            f"clientInfo {json.dumps(params.get('clientInfo'))}")
+
+
+def log_protocol_version(app):
+    """Wrap the app so the server's log shows the MCP spec version each client asks for.
+
+    The Netomi agent's requests carry `User-Agent: netomi`, which tells its lines from the
+    notebook's own.
+    """
+    async def versioned(scope, receive, send):
+        if scope["type"] != "http":
+            await app(scope, receive, send)
+            return
+        user_agent = dict(scope["headers"]).get(b"user-agent", b"").decode()
+        body = b""
+
+        async def reading():
+            nonlocal body
+            message = await receive()
+            if message["type"] == "http.request":
+                body += message.get("body", b"")
+                if not message.get("more_body"):
+                    line = initialize_line(body, user_agent)
+                    if line:
+                        print(line, flush=True)
+            return message
+
+        await app(scope, reading, send)
+
+    return versioned
+
+
 def main() -> None:
     """Serve the tools at http://127.0.0.1:MCP_PORT/source-check/mcp, behind the bearer token.
 
     log_level info writes an access line for every request to the server's log, which
-    mcp_client.check_tunnel reads.
+    mcp_client.check_tunnel reads. The log also gets one line per MCP `initialize` request,
+    with the spec version the client asked for.
     """
     load_dotenv()
     token = os.environ.get("MCP_AUTH_TOKEN")
@@ -350,9 +396,9 @@ def main() -> None:
         raise SystemExit("Set MCP_AUTH_TOKEN in .env (see .env.sample) before starting the server.")
     # Stateless: each tool call stands alone, so a server restart can't leave Netomi
     # holding a session the server no longer knows.
-    app = require_token(under_prefix(server.streamable_http_app(host="127.0.0.1",
-                                                                stateless_http=True),
-                                     f"/{DEMO_NAME}"), token)
+    mcp_app = log_protocol_version(server.streamable_http_app(host="127.0.0.1",
+                                                              stateless_http=True))
+    app = require_token(under_prefix(mcp_app, f"/{DEMO_NAME}"), token)
     uvicorn.run(app, host="127.0.0.1", port=int(os.environ.get("MCP_PORT", "8000")),
                 log_level="info")
 
